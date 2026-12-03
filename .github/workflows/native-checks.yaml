@@ -34,8 +34,9 @@ jobs:
     uses: pedrobtz/r-actions/.github/workflows/lto.yml@v1
 
   # Quick (step 500) on every pull request, the full-ci label included, and
-  # step 20 on main (roadmap, CI table): at step 20 the suite takes over an
-  # hour, which is a price for a merge, not for each push. The exhaustive
+  # step 100 on main (roadmap, CI table; the sensitive step since 2026-12-03,
+  # r-actions v1.49.0): at step 20 the suite took over an hour, and the full
+  # step is a price for a merge, not for each push. The exhaustive
   # sweeps skip here (ZUBIN_SKIP_HEAVY); they test values, not protection.
   gctorture:
     uses: pedrobtz/r-actions/.github/workflows/gctorture.yml@v1

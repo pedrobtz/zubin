@@ -107,7 +107,7 @@ check; a job that is green because it inspected nothing is worse than none.
 | `coverage.yaml` (exists) | 0 | badge on `main`; `native: true` from Stage 1 |
 | `pkgdown.yaml` (exists) | 0 | the site; `development: mode: auto` |
 | `abi.yaml` | 1 | `tools/check-headers` with GCC and clang on Linux and macOS; `tools/run-symbol-audit` |
-| `native-checks.yaml` | 2 | r-actions sanitizers, valgrind, LTO, gctorture (quick step on PRs, step 20 on `main`), blocking rchk, analyzers |
+| `native-checks.yaml` | 2 | r-actions sanitizers, valgrind, LTO, gctorture (quick step on PRs, step 100 on `main`), blocking rchk, analyzers |
 | `hardening.yaml` | 3 | `tools/run-fuzz`: canaries, then each libFuzzer target; r-actions `fuzz.yml` with a cached corpus; nightly long runs |
 | `arch.yaml` | 4 | i386, musl, s390x; `error-on: warning`, `require-tests: true`, testthat installed in every leg (zucrypt's finding) |
 | `consumer.yaml` | 7 | `tools/zubintest` on three operating systems, with and without zubin installed |
