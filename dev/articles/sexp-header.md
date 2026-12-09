@@ -52,8 +52,8 @@ holds. An integer vector of three elements holds 48 bytes of header and
 x <- c(10L, 20L, 30L)
 b <- peek(x, 60L)
 bin_hexdump(b)
-#> 00000000: 0d00 0040 0300 0000 9091 2dcb ca60 0000  ...@......-..`..
-#> 00000010: a890 81cf ca60 0000 2891 81cf ca60 0000  .....`..(....`..
+#> 00000000: 0d00 0040 0300 0000 9001 d688 1d5d 0000  ...@.........]..
+#> 00000010: d8e3 298d 1d5d 0000 58e4 298d 1d5d 0000  ..)..]..X.)..]..
 #> 00000020: 0300 0000 0000 0000 0000 0000 0000 0000  ................
 #> 00000030: 0a00 0000 1400 0000 1e00 0000            ............
 ```
@@ -169,7 +169,7 @@ attrib <- function(x) address(bin_unpack(peek(x), header)$attrib[[1]])
 z <- structure(c(1, 2), units = "cm")
 c(double = attrib(c(1, 2)), string = attrib("a"), with_attr = attrib(z))
 #>           double           string        with_attr 
-#> "0x60cacb2d9190" "0x60cacb2d9190" "0x60cad11c0b10"
+#> "0x5d1d88d60190" "0x5d1d88d60190" "0x5d1d8ec46738"
 ```
 
 `1:3` is an ALTREP object, a compact sequence that stores its start and
@@ -198,12 +198,12 @@ The same fields, as R prints them; the `ATTRIB` address is the one
 ``` r
 
 .Internal(inspect(z))
-#> @60cad1161698 14 REALSXP g0c2 [REF(2),ATT] (len=2, tl=0) 1,2
+#> @5d1d8ebe6648 14 REALSXP g0c2 [REF(2),ATT] (len=2, tl=0) 1,2
 #> ATTRIB:
-#>   @60cad11c0b10 02 LISTSXP g0c0 [REF(1)] 
-#>     TAG: @60cacb3e7188 01 SYMSXP g1c0 [MARK,REF(155),LCK,gp=0x4000] "units" (has value)
-#>     @60cad1154108 16 STRSXP g0c1 [REF(6)] (len=1, tl=0)
-#>       @60cacc5a2db8 09 CHARSXP g1c1 [MARK,REF(97),gp=0x61] [ASCII] [cached] "cm"
+#>   @5d1d8ec46738 02 LISTSXP g0c0 [REF(1)] 
+#>     TAG: @5d1d88e6e188 01 SYMSXP g1c0 [MARK,REF(155),LCK,gp=0x4000] "units" (has value)
+#>     @5d1d8ebd9128 16 STRSXP g0c1 [REF(6)] (len=1, tl=0)
+#>       @5d1d8a029db8 09 CHARSXP g1c1 [MARK,REF(97),gp=0x61] [ASCII] [cached] "cm"
 ```
 
 ## How the real tools read the header
