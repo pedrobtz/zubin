@@ -11,9 +11,11 @@ pointers, and a body at a known offset.
 This is a way to look, not a way to program. The structure is private to
 R (it is in R’s `Defn.h`, not in its API), it changes between R
 versions, and nothing here belongs in a package. To inspect an object in
-earnest use `lobstr::sxp()`, or `.Internal(inspect(x))` at the console;
-the last section says how each reads the header. The page assumes a
-64-bit build of R 4.x, where the header is 48 bytes.
+earnest use
+[`lobstr::sxp()`](https://lobstr.r-lib.org/reference/sxp.html), or
+`.Internal(inspect(x))` at the console; the last section says how each
+reads the header. The page assumes a 64-bit build of R 4.x, where the
+header is 48 bytes.
 
 ## Getting the bytes
 
@@ -52,8 +54,8 @@ holds. An integer vector of three elements holds 48 bytes of header and
 x <- c(10L, 20L, 30L)
 b <- peek(x, 60L)
 bin_hexdump(b)
-#> 00000000: 0d00 0040 0300 0000 9001 d688 1d5d 0000  ...@.........]..
-#> 00000010: d8e3 298d 1d5d 0000 58e4 298d 1d5d 0000  ..)..]..X.)..]..
+#> 00000000: 0d00 0040 0300 0000 90c1 7959 1756 0000  ...@......yY.V..
+#> 00000010: 880a 8b5d 1756 0000 080b 8b5d 1756 0000  ...].V.....].V..
 #> 00000020: 0300 0000 0000 0000 0000 0000 0000 0000  ................
 #> 00000030: 0a00 0000 1400 0000 1e00 0000            ............
 ```
@@ -169,7 +171,7 @@ attrib <- function(x) address(bin_unpack(peek(x), header)$attrib[[1]])
 z <- structure(c(1, 2), units = "cm")
 c(double = attrib(c(1, 2)), string = attrib("a"), with_attr = attrib(z))
 #>           double           string        with_attr 
-#> "0x5d1d88d60190" "0x5d1d88d60190" "0x5d1d8ec46738"
+#> "0x56175979c190" "0x56175979c190" "0x56175fdb3b50"
 ```
 
 `1:3` is an ALTREP object, a compact sequence that stores its start and
@@ -198,12 +200,12 @@ The same fields, as R prints them; the `ATTRIB` address is the one
 ``` r
 
 .Internal(inspect(z))
-#> @5d1d8ebe6648 14 REALSXP g0c2 [REF(2),ATT] (len=2, tl=0) 1,2
+#> @56175fdac708 14 REALSXP g0c2 [MARK,REF(2),ATT] (len=2, tl=0) 1,2
 #> ATTRIB:
-#>   @5d1d8ec46738 02 LISTSXP g0c0 [REF(1)] 
-#>     TAG: @5d1d88e6e188 01 SYMSXP g1c0 [MARK,REF(155),LCK,gp=0x4000] "units" (has value)
-#>     @5d1d8ebd9128 16 STRSXP g0c1 [REF(6)] (len=1, tl=0)
-#>       @5d1d8a029db8 09 CHARSXP g1c1 [MARK,REF(97),gp=0x61] [ASCII] [cached] "cm"
+#>   @56175fdb3b50 02 LISTSXP g0c0 [MARK,REF(1)] 
+#>     TAG: @5617598aba48 01 SYMSXP g1c0 [MARK,REF(155),LCK,gp=0x4000] "units" (has value)
+#>     @56175fd40070 16 STRSXP g0c1 [MARK,REF(6)] (len=1, tl=0)
+#>       @56175a8227c8 09 CHARSXP g1c1 [MARK,REF(89),gp=0x61] [ASCII] [cached] "cm"
 ```
 
 ## How the real tools read the header
@@ -217,13 +219,14 @@ can break without warning.
   step with the layout. Its output format is not promised, and
   [`.Internal()`](https://rdrr.io/r/base/Internal.html) is for R’s own
   code: use it at the console, never in a package.
-- **`lobstr::sxp()` reads nothing directly.** It asks R through the API:
-  `TYPEOF()`, `ALTREP()`, `Rf_isObject()`, `XLENGTH()`, `ANY_ATTRIB()`
-  and `R_mapAttrib()`, and for the reference count `NO_REFERENCES()` and
-  `MAYBE_SHARED()`. The address it prints is the pointer’s value, never
-  dereferenced. It shows less as a result: references as 0, 1 or 2+, and
-  no `gp` bits, collector state or `truelength`. Where R 4.5 replaced an
-  accessor, lobstr follows behind `#if R_VERSION` guards.
+- **[`lobstr::sxp()`](https://lobstr.r-lib.org/reference/sxp.html) reads
+  nothing directly.** It asks R through the API: `TYPEOF()`, `ALTREP()`,
+  `Rf_isObject()`, `XLENGTH()`, `ANY_ATTRIB()` and `R_mapAttrib()`, and
+  for the reference count `NO_REFERENCES()` and `MAYBE_SHARED()`. The
+  address it prints is the pointer’s value, never dereferenced. It shows
+  less as a result: references as 0, 1 or 2+, and no `gp` bits,
+  collector state or `truelength`. Where R 4.5 replaced an accessor,
+  lobstr follows behind `#if R_VERSION` guards.
 - **`peek()` and a layout** copy the memory and decode it against a
   description of a private structure. That is how it shows the exact
   reference count and the collector’s size class, which the API does not
